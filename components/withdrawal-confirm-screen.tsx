@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import type { Screen } from "@/app/page"
+import { toBanglaNumber, fromBanglaNumber } from "@/lib/utils"
+import { TermsAndConditionsModal } from "./terms-and-conditions-modal"
 
 interface WithdrawalConfirmScreenProps {
   onNavigate: (screen: Screen) => void
@@ -11,9 +13,11 @@ interface WithdrawalConfirmScreenProps {
 export function WithdrawalConfirmScreen({ onNavigate, amount }: WithdrawalConfirmScreenProps) {
   const [agreed, setAgreed] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [showTermsModal, setShowTermsModal] = useState(false)
 
-  const serviceFee = Math.round(Number.parseFloat(amount) * 0.02) // 2% service fee
-  const totalRepayment = Number.parseFloat(amount) + serviceFee
+  const englishAmount = fromBanglaNumber(amount)
+  const serviceFee = Math.round(Number.parseFloat(englishAmount) * 0.02) // 2% service fee
+  const totalRepayment = Number.parseFloat(englishAmount) + serviceFee
   const repaymentDate = new Date()
   repaymentDate.setDate(repaymentDate.getDate() + 14) // 14 days from now
 
@@ -32,22 +36,22 @@ export function WithdrawalConfirmScreen({ onNavigate, amount }: WithdrawalConfir
     <div className="bg-[#F5F7FA] min-h-full p-4">
         {/* Summary Card */}
         <div className="bg-white rounded-2xl p-6 shadow-sm mb-6">
-          <h2 className="text-lg font-semibold text-[#212529] mb-6">উইথড্র সারসংক্ষেপ</h2>
+          <h2 className="text-lg font-semibold text-[#212529] mb-6">Advance সারসংক্ষেপ</h2>
 
           <div className="space-y-4 mb-6">
             <div className="flex justify-between items-center py-3 border-b border-gray-100">
-              <span className="text-gray-600">উইথড্র পরিমাণ</span>
+              <span className="text-gray-600">Advance পরিমাণ</span>
               <span className="font-semibold text-[#212529]">৳ {amount}</span>
             </div>
 
             <div className="flex justify-between items-center py-3 border-b border-gray-100">
               <span className="text-gray-600">সেবা ফি (২%)</span>
-              <span className="font-semibold text-[#212529]">৳ {serviceFee}</span>
+              <span className="font-semibold text-[#212529]">৳ {toBanglaNumber(serviceFee)}</span>
             </div>
 
             <div className="flex justify-between items-center py-3 border-b border-gray-100">
               <span className="text-gray-600">মোট পরিশোধযোগ্য</span>
-              <span className="font-semibold text-[#E2136E]">৳ {totalRepayment}</span>
+              <span className="font-semibold text-[#E2136E]">৳ {toBanglaNumber(totalRepayment)}</span>
             </div>
 
             <div className="flex justify-between items-center py-3">
@@ -81,7 +85,14 @@ export function WithdrawalConfirmScreen({ onNavigate, amount }: WithdrawalConfir
               className="mt-1 w-5 h-5 text-[#E2136E] border-gray-300 rounded focus:ring-[#E2136E]"
             />
             <div>
-              <span className="text-[#212529]">আমি শর্তাবলী ও নিয়মাবলীতে সম্মত</span>
+              <span className="text-[#212529]">আমি </span>
+              <button
+                onClick={() => setShowTermsModal(true)}
+                className="text-[#E2136E] underline hover:text-[#E2136E]/80 font-medium"
+              >
+                শর্তাবলী ও নিয়মাবলীতে
+              </button>
+              <span className="text-[#212529]"> সম্মত</span>
             </div>
           </label>
         </div>
@@ -103,6 +114,12 @@ export function WithdrawalConfirmScreen({ onNavigate, amount }: WithdrawalConfir
             "নিশ্চিত করুন"
           )}
         </button>
+
+        {/* Terms and Conditions Modal */}
+        <TermsAndConditionsModal
+          isOpen={showTermsModal}
+          onClose={() => setShowTermsModal(false)}
+        />
     </div>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { Screen } from "@/app/page"
+import { toBanglaNumber, fromBanglaNumber } from "@/lib/utils"
 
 interface WithdrawalAmountScreenProps {
   onNavigate: (screen: Screen) => void
@@ -13,7 +14,8 @@ export function WithdrawalAmountScreen({ onNavigate, amount, setAmount }: Withdr
   const [error, setError] = useState("")
 
   const handleNext = () => {
-    const numAmount = Number.parseFloat(amount)
+    const englishAmount = fromBanglaNumber(amount)
+    const numAmount = Number.parseFloat(englishAmount)
     if (!amount || numAmount <= 0) {
       setError("দয়া করে একটি বৈধ পরিমাণ লিখুন")
       return
@@ -30,15 +32,19 @@ export function WithdrawalAmountScreen({ onNavigate, amount, setAmount }: Withdr
     <div className="bg-[#F5F7FA] min-h-full p-4">
         {/* Amount Input Card */}
         <div className="bg-white rounded-2xl p-6 shadow-sm mb-6">
-          <h2 className="text-lg font-semibold text-[#212529] mb-2">উইথড্র করার পরিমাণ লিখুন</h2>
+          <h2 className="text-lg font-semibold text-[#212529] mb-2">অ্যাডভান্স পরিমাণ লিখুন</h2>
 
           <div className="mb-4">
             <div className="relative">
               <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">৳</span>
               <input
-                type="number"
+                type="text"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => {
+                  const englishValue = fromBanglaNumber(e.target.value)
+                  const banglaValue = toBanglaNumber(englishValue)
+                  setAmount(banglaValue)
+                }}
                 placeholder="০"
                 className="w-full pl-12 pr-4 py-4 text-2xl font-bold border-2 border-[#E2136E] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E2136E]/20"
               />
@@ -53,10 +59,10 @@ export function WithdrawalAmountScreen({ onNavigate, amount, setAmount }: Withdr
             {[500, 1000, 1500].map((quickAmount) => (
               <button
                 key={quickAmount}
-                onClick={() => setAmount(quickAmount.toString())}
+                onClick={() => setAmount(toBanglaNumber(quickAmount))}
                 className="py-3 px-4 border border-[#E2136E] text-[#E2136E] rounded-lg font-medium hover:bg-[#E2136E] hover:text-white transition-colors"
               >
-                ৳ {quickAmount}
+                ৳ {toBanglaNumber(quickAmount)}
               </button>
             ))}
           </div>

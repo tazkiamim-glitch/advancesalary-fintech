@@ -19,7 +19,7 @@ export function AIChatbotScreen({ onNavigate }: AIChatbotScreenProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
-      text: "নমস্কার! আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
+      text: "প্রিয় গ্রাহক! আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
       isUser: false,
       timestamp: new Date(),
     },
